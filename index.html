@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Preview chaussures football</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --surface: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+      --accent: #0f766e;
+      --warn: #b91c1c;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 10% -20%, #d1fae5 0%, transparent 40%),
+        radial-gradient(circle at 90% 0%, #dbeafe 0%, transparent 38%),
+        var(--bg);
+      min-height: 100vh;
+    }
+    .wrap {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+    .toolbar {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      backdrop-filter: blur(6px);
+      background: color-mix(in srgb, white 78%, transparent);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      display: grid;
+      gap: 10px;
+      grid-template-columns: 1fr auto auto;
+      align-items: center;
+    }
+    .toolbar input[type="search"] {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 14px;
+      background: #fff;
+    }
+    .toolbar label {
+      font-size: 13px;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+    }
+    .count {
+      font-size: 13px;
+      color: var(--muted);
+      text-align: right;
+      min-width: 110px;
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 1px rgba(0,0,0,.02), 0 6px 14px rgba(0,0,0,.05);
+      transition: transform .14s ease, box-shadow .14s ease;
+    }
+    .card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 2px 6px rgba(0,0,0,.08), 0 12px 22px rgba(0,0,0,.08);
+    }
+    .img-wrap {
+      aspect-ratio: 4 / 3;
+      background: #f3f4f6;
+      border-bottom: 1px solid var(--border);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+    .img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+      background: #f9fafb;
+    }
+    .badge {
+      position: absolute;
+      right: 8px;
+      top: 8px;
+      background: rgba(0,0,0,.72);
+      color: #fff;
+      font-size: 11px;
+      padding: 4px 7px;
+      border-radius: 999px;
+      display: none;
+    }
+    .card.broken .badge {
+      display: inline-block;
+      background: var(--warn);
+    }
+    .meta {
+      padding: 10px;
+      display: grid;
+      gap: 4px;
+    }
+    .name {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      margin: 0;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--muted);
+      margin: 0;
+    }
+    .empty {
+      display: none;
+      text-align: center;
+      color: var(--muted);
+      padding: 36px 10px;
+    }
+    @media (max-width: 640px) {
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+      .count {
+        text-align: left;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="toolbar">
+      <input id="search" type="search" placeholder="Rechercher marque ou modèle..." />
+      <label><input id="brokenOnly" type="checkbox" /> Afficher seulement images cassées</label>
+      <div id="count" class="count"></div>
+    </div>
+    <div id="grid" class="grid"></div>
+    <div id="empty" class="empty">Aucun résultat.</div>
+  </div>
+
+  <script>
+    const shoes =
+[
+  {
+    "brand": "Nike",
+    "name": "Total 90 Laser",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_total_90_laser.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Total 90 III",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_total_90_III.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Premier III",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_permier_III.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Mercurial Superfly 10 Elite",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_mercurial_superfly_10_elite.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Hypervenom Vapor",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_hypervenom_vapor.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Zoom Mercurial Vapor 16 Elite",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_zoom_mercurial_vapor_16_elite.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Hypervenom Phantom",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_hypervenom_phantom.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "CTR360 Maestri II",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/nike_CTR360_maestri_II.webp"
+  },
+  {
+    "brand": "New Balance",
+    "name": "Tekela Team IN",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/new_balance_tekela_team_IN.webp"
+  },
+  {
+    "brand": "New Balance",
+    "name": "Furon Elite V8",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/new_balance_furon_elite_V8.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Predator 24 Pro",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_predator_24_pro.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Nemeziz 19+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_nemeziz_19%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Nemeziz 17+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_nemeziz_17%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Messi 16+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_messi_16%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X 17+ Purespeed",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_X17%2B_purespeed.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "F50 Elite",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/adidas_F50_elite.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X Crazyfast  League FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_X_Crazyfast__League_FG.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Predator 24 Pro",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Predator_24_Pro.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Predator 24 League",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Predator_24_League.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X Crazyfast+ (Elite)",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_X_Crazyfast%2B_(Elite).webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X Crazyfast.1",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_X_Crazyfast.1.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X Crazyfast.2",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_X_Crazyfast.2.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Copa Pure II+ (Elite)",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Copa_Pure_II%2B_(Elite).webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Copa Pure II.1",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Copa_Pure_II.1.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Copa Pure II.2",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Copa_Pure_II.2.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Predator Freak+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Predator_Freak%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Copa Sense+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Copa_Sense%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Copa Mundial",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Copa_Mundial.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Predator Precision",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Predator_Precision.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "X 19+",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_X_19%2B.webp"
+  },
+  {
+    "brand": "Adidas",
+    "name": "Messi 16+ PureAgility",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Adidas_Messi_16%2B_PureAgility.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "CLR 7 Elite FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_CLR_7_Elite_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto II MG/AG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_II_Matador_AG_MG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto III 3D Air Mesh FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_III_3D_Air_Mesh_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto III 3D Air Mesh TF",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_III_3D_Air_Mesh_TF.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto III Elite FG RACING EDITION",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_III_Elite_FG_RACING_EDITION.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto IV Premium Leather FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_IV_Premium_Leather_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Kipsta CLR (std) FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Kipsta_CLR_(std)_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Kipsta CLR 900 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Kipsta_CLR_900_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Kipsta CLR Elite Jaguar Boost FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Kipsta_CLR_Elite_Jaguar_Boost_FG.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Traxium Compressor",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Traxium_Compressor.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Agility 100 TF",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Agility_100_TF.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Barrio Street",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Barrio_Street.webp"
+  },
+  {
+    "brand": "Kipsta",
+    "name": "Viralto II Matador AG/MG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Kipsta_Viralto_II_Matador_AG_MG.webp"
+  },
+  {
+    "brand": "Mizuno",
+    "name": "Mizuno Rebula III Japan",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Mizuno_Mizuno_Rebula_III_Japan.webp"
+  },
+  {
+    "brand": "Mizuno",
+    "name": "Mizuno Rebula 3 Cup",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Mizuno_Mizuno_Rebula_3_Cup.webp"
+  },
+  {
+    "brand": "Mizuno",
+    "name": "Mizuno Basara 103",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Mizuno_Mizuno_Basara_103.webp"
+  },
+  {
+    "brand": "New balance",
+    "name": "442 V2 Pro FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/New_balace_442_Pro_IN.webp"
+  },
+  {
+    "brand": "New balance",
+    "name": "Furon V7+ Pro FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/New_balace_Furon_V7%2B_Pro_FG.webp"
+  },
+  {
+    "brand": "New balance",
+    "name": "Tekela Team FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/New_balace_Tekela_Team_FG.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Mercurial Vapor 16 Elite",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Mercurial_Vapor_16_Elite.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Magista Obra II / Opus II",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Magista_Obra_initial___Magista_Opus.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Mercurial Superfly 7",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Mercurial_Superfly_7.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Mercurial Vapor 11",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Mercurial_Vapor_11.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Mercurial Vapor 16 / Superfly 10",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Mercurial_Vapor_16_Elite.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Tiempo Legend 7",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Tiempo_Legend_7.webp"
+  },
+  {
+    "brand": "Nike",
+    "name": "Tiempo Legend 3 / 1",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Nike_Tiempo_Legend_3___1.webp"
+  },
+  {
+    "brand": "Puma",
+    "name": "Future 4.2 Netfit",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Puma_Future_4.2_Netfit.webp"
+  },
+  {
+    "brand": "Puma",
+    "name": "Future 5.2 Netfit",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Puma_Future_5.2_Netfit.webp"
+  },
+  {
+    "brand": "Puma",
+    "name": "Ultra Glow SL Glow",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Puma_Ultra_Glow_SL_Glow.webp"
+  },
+  {
+    "brand": "Puma",
+    "name": "Future Z 1.2 / 1.3",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Puma_Future_Z_1.2___1.3.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "SHADOW ELITE 3",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_SHADOW_ELITE_3.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Magnetico Elite 5 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Magnetico_Elite_5_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Magnetico Select 5 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Magnetico_Select_5_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Magnetico Elite 4 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Magnetico_Elite_4_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Magnetico Pro 4 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Magnetico_Pro_4_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Magnetico Select 4 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Magnetico_Select_4_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Shadow Elite 3 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Shadow_Elite_3_FG.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Shadow Turf 3",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Shadow_Turf_3.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Shadow Elite 3 FG « Pitch Viper »",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Shadow_Elite_3_FG_%C2%AB_Pitch_Viper_%C2%BB.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Spotlight DL",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Spotlight_DL.webp"
+  },
+  {
+    "brand": "Under Armour",
+    "name": "Freeze",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Under_Armor_Freeze.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "SKX 1 Astro Turf",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_SKX_1_Astro_Turf.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "SKX 1.5 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_Razor_1.5_Elite_FG.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "Razor Elite FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_Razor_Elite_FG.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "SKX 2 Elite FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_SKX_2_Elite_FG.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "SKX 2 Elite AG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_SKX_2_Elite_AG.webp"
+  },
+  {
+    "brand": "Skechers",
+    "name": "SKX 2 Club MG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Skechers_SKX_2_Club_MG.webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Solista 100 IV",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Solista_100_IV.webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Stadio OG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Stadio_OG.webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Maestro 100 IV",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Maestro_100_IV.webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Vertigo III HG R",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Vertigo_III_HG_R.webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Maestro 700 IV (FG)",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Maestro_700_IV_(FG).webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Stadio 705 (FG ou turf)",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Stadio_705_(FG_ou_turf).webp"
+  },
+  {
+    "brand": "Lotto",
+    "name": "Maestro 300 IV",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Lotto_Maestro_300_IV.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Brasil Elite",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Brasil_Elite.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Brasil Elite Tech Italia LPX",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Brasil_Elite_Tech_Italia_LPX.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Pichichi 6 MG14",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Pichichi_6_MG14.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Pichichi 6 FG)",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Pichichi_6_FG).webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Pichichi 7 MG14 TFR",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Pichichi_7_MG14_TFR.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "DD‑NA GLX 14 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_DD%E2%80%91NA_GLX_14_FG.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "DD‑NA3 GLX 14 FG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_DD%E2%80%91NA_GLX_14_FG.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "DD‑Evoluzione 2 K‑Leather Pro GX 14",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_DD%E2%80%91Evoluzione_2_K%E2%80%91Leather_Pro_GX_14.webp"
+  },
+  {
+    "brand": "Diadora",
+    "name": "Match Winner Italy OG",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Diadora_Match_Winner_Italy_OG.webp"
+  },
+  {
+    "brand": "Pantofola d’Oro",
+    "name": "Modena",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Pantofola_d%E2%80%99Oro_Modena.webp"
+  },
+  {
+    "brand": "Concave",
+    "name": "Halo",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Concave_Halo.webp"
+  },
+  {
+    "brand": "Concave",
+    "name": "Halo +",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Concave_Halo_%2B.webp"
+  },
+  {
+    "brand": "Concave",
+    "name": "Halo + Pro V2",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Concave_Halo_%2B_Pro_V2.webp"
+  },
+  {
+    "brand": "Concave",
+    "name": "Halo + SL",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Concave_Halo_%2B_SL.webp"
+  },
+  {
+    "brand": "Concave",
+    "name": "Halo+ Arctic Flare",
+    "sport": "football",
+    "img": "https://elasticbeanstalk-eu-west-3-767397699764.s3.eu-west-3.amazonaws.com/media/shoe_football/Concave_Halo%2B_Arctic_Flare.webp"
+  }
+]
+    ;
+
+    const grid = document.getElementById('grid');
+    const empty = document.getElementById('empty');
+    const search = document.getElementById('search');
+    const brokenOnly = document.getElementById('brokenOnly');
+    const count = document.getElementById('count');
+
+    const broken = new Set();
+
+    function matchesQuery(item, q) {
+      if (!q) return true;
+      const haystack = `${item.brand ?? ''} ${item.name ?? ''} ${item.sport ?? ''}`.toLowerCase();
+      return haystack.includes(q);
+    }
+
+    function cardTemplate(item, index) {
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.dataset.index = String(index);
+      card.innerHTML = `
+        <div class="img-wrap">
+          <span class="badge">Image KO</span>
+          <img loading="lazy" alt="${(item.name ?? 'chaussure').replace(/"/g, '&quot;')}" src="${item.img ?? ''}" referrerpolicy="no-referrer" />
+        </div>
+        <div class="meta">
+          <p class="name">${item.name ?? 'Sans nom'}</p>
+          <p class="sub">${item.brand ?? 'Marque inconnue'} · ${item.sport ?? 'sport inconnu'}</p>
+        </div>
+      `;
+
+      const img = card.querySelector('img');
+      img.addEventListener('error', () => {
+        broken.add(index);
+        card.classList.add('broken');
+        if (brokenOnly.checked) render();
+        updateCount();
+      }, { once: true });
+
+      return card;
+    }
+
+    function filteredItems() {
+      const q = search.value.trim().toLowerCase();
+      return shoes
+        .map((item, index) => ({ item, index }))
+        .filter(({ item, index }) => {
+          if (!matchesQuery(item, q)) return false;
+          if (brokenOnly.checked && !broken.has(index)) return false;
+          return true;
+        });
+    }
+
+    function updateCount(visible = null) {
+      const v = visible ?? filteredItems().length;
+      count.textContent = `${v} / ${shoes.length}`;
+    }
+
+    function render() {
+      const rows = filteredItems();
+      grid.innerHTML = '';
+      const fragment = document.createDocumentFragment();
+      rows.forEach(({ item, index }) => fragment.appendChild(cardTemplate(item, index)));
+      grid.appendChild(fragment);
+      empty.style.display = rows.length ? 'none' : 'block';
+      updateCount(rows.length);
+    }
+
+    search.addEventListener('input', render);
+    brokenOnly.addEventListener('change', render);
+
+    render();
+  </script>
+</body>
+</html>
